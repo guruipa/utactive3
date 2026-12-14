@@ -1,0 +1,21 @@
+# Clone build-tools UBports (dibuat oleh ./build.sh)
+build/
+
+# Hasil build — jangan di-commit, di-upload sebagai artifact CI
+out/
+images/
+ota/
+*.img
+*.img-touch-*
+
+# Kernel tree hasil clone build-tools
+kernel/
+
+# Firmware & artefak ekstraksi stock (jangan pernah commit firmware Samsung)
+stock/
+bootimg-out/
+*.tar.md5
+AP_*.tar*
+
+# dtb hasil ekstrak: commit secara sadar dengan `git add -f gtactive3.dtb`
+*.dtb

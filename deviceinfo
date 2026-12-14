@@ -1,0 +1,83 @@
+# deviceinfo — Samsung Galaxy Tab Active 3 LTE (SM-T575, gtactive3)
+# Metode: UBports Halium modern (standalone kernel + rootfs prebuilt).
+# Format mengikuti deviceinfo.sample dari halium-generic-adaptation-build-tools.
+# Item bertanda TODO harus diverifikasi dari boot.img/firmware stock T575
+# yang terpasang di device (langkah 1 di docs/PORTING.md).
+
+# --- Identitas device ---
+deviceinfo_name="Galaxy Tab Active 3"
+deviceinfo_manufacturer="Samsung"
+deviceinfo_codename="gtactive3"
+deviceinfo_arch="aarch64"
+deviceinfo_kernel_arch="arm64"
+
+# --- Versi ---
+# TODO(verify): cocokkan dengan vendor stock. Bila firmware masih Android 10,
+# turunkan ke "10"; Android 11 -> "11". Jangan menebak.
+deviceinfo_halium_version="12"
+deviceinfo_ubuntu_touch_release="24.04-2.x"
+
+# --- Kernel ---
+# Basis awal: tree keluarga Tab Active 3 (universal9810) Android 12 di GitHub.
+# TODO(stock): ganti dengan source resmi SM-T575 dari opensource.samsung.com
+# (sesuai firmware terpasang) begitu tersedia — defconfig/DTS varian US
+# (T577U) dipakai hanya sebagai titik awal pipeline CI.
+deviceinfo_kernel_source="https://github.com/lessthanmuir/android_kernel_samsung_gtactive3cs"
+deviceinfo_kernel_source_branch="lineage-19.1"
+# defconfig terverifikasi ada di branch tsb (arch/arm64/configs/).
+# "halium.config" adalah fragmen di configs/ repo ini, disalin ke
+# arch/arm64/configs/ di dalam kernel tree saat pertama kali build.
+deviceinfo_kernel_defconfig="exynos9810-gtactive3ue_defconfig halium.config"
+
+# TODO(stock-cmdline): ganti dengan cmdline persis dari stock boot.img
+# (unpack_bootimg.py). "console=tty0" wajib untuk rootfs UT.
+# androidboot.boot_devices diambil dari fstab TWRP gtactive3 (UFS 11120000.ufs).
+deviceinfo_kernel_cmdline="console=tty0 androidboot.hardware=exynos9810 androidboot.boot_devices=11120000.ufs loop.max_part=7"
+
+# Kernel Samsung 4.9 keluarga ini historis dibangun dengan GCC;
+# clang a12L-r416183b (default halium 12) belum terbukti untuk tree ini.
+deviceinfo_kernel_clang_compile="false"
+deviceinfo_kernel_use_dtc_ext="false"
+
+# --- Boot image (parameter dari BoardConfig TWRP gtactive3) ---
+deviceinfo_bootimg_header_version="2"
+deviceinfo_flash_pagesize="2048"
+deviceinfo_flash_offset_base="0x10000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x01000000"
+deviceinfo_flash_offset_second="0x00000000"
+deviceinfo_flash_offset_tags="0x00000100"
+
+# TODO(verify): dari header stock boot.img (unpack_bootimg.py --format=mkbootimg)
+deviceinfo_bootimg_os_version="12"
+deviceinfo_bootimg_os_patch_level="2022-01-01"
+
+# Samsung: S-Boot memvalidasi tail SEAndroid pada boot image.
+deviceinfo_bootimg_tailtype="SEAndroid"
+
+# dt.img Samsung (wajib untuk universal9810). Ekstrak dari stock boot.img:
+#   ./scripts/extract-stock-dtb.sh <path boot.img stock>
+# File hasil: gtactive3.dtb di root repo ini.
+deviceinfo_bootimg_prebuilt_dt="gtactive3.dtb"
+
+# --- Ramdisk / initrd Halium ---
+# Device TIDAK memakai dynamic partitions (SYSTEM/VENDOR/ODM fisik terpisah),
+# jadi pakai initrd non-LVM. Tanpa "systempart" di cmdline, rootfs.img
+# di-push sebagai ubuntu.img ke partisi data (metode standar UBports).
+deviceinfo_prebuilt_boot_ramdisk_source="https://github.com/halium/initramfs-tools-halium/releases/download/continuous/initrd.img-touch-arm64"
+deviceinfo_ramdisk_compression="gzip"
+
+# --- Recovery ---
+deviceinfo_has_recovery_partition="true"
+deviceinfo_use_unified_recovery="true"
+# 1920x1200 @ 8.0" ≈ 283 ppi -> xhdpi
+deviceinfo_unified_recovery_ui_density="xhdpi"
+
+# --- Partisi ---
+# TODO(measure): ukur dari device (TWRP: blockdev --getsize64 /dev/block/.../SYSTEM)
+# Nilai di bawah hanya titik awal untuk ukuran rootfs.img.
+deviceinfo_system_partition_size="5120M"
+deviceinfo_rootfs_image_sector_size="4096"
+
+# --- Overlay ---
+deviceinfo_use_overlaystore="true"
